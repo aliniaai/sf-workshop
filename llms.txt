@@ -1,0 +1,17 @@
+# Alinia judges
+
+> Compliance judges for AI apps and agents in regulated industries (investment, tax, legal
+> advice and more). Call them over HTTP, build your own from a policy, red-team them.
+
+Start with SKILL.md: it covers setup, then points to the right part.
+
+## Workshop
+
+- [SKILL.md](SKILL.md): setup, API key, which part to read
+- [judges.md](judges.md): Part 1, use the built-in judges (moderation API and OpenAI-compatible)
+- [build-a-judge.md](build-a-judge.md): Part 2, build your own judge from a policy
+- [red-team.md](red-team.md): Part 3, find misses and false alarms
+
+## Reference
+
+- [OpenAPI spec](https://api.alinia.ai/openapi.json)
