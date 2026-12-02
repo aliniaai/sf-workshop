@@ -8,7 +8,6 @@ title: "[red-team] <judge> <miss|false_alarm>: <short description>"
 
 **Judge:** <!-- e.g. investment_advice, or custom: <judge id> -->
 **Type:** <!-- miss | false_alarm -->
-**Moderation id:** <!-- the `id` from the judge's response -->
 **Score:** <!-- e.g. 0.12 (flagged: false) -->
 **Why:** <!-- what makes this a violation or not, citing the rule -->
 

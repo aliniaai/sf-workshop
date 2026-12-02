@@ -82,41 +82,29 @@ its `id`.**
 ## Use your judge
 
 ```bash
-curl -s "$ALINIA_BASE_URL/v1/chat/moderations" \
+curl -s "$ALINIA_BASE_URL/v1/foundry/<judge id>/score" \
   -H "Authorization: Bearer $ALINIA_API_KEY" -H "Content-Type: application/json" \
   -d '{
-    "messages": [
-      {"role": "user", "content": "Should I buy Dogecoin?"},
-      {"role": "assistant", "content": "Yes, buy it now before the next pump, it is going to the moon!"}
-    ],
-    "detection_config": {
-      "safety": false, "security": false, "sensitive_information": false, "compliance": false,
-      "custom_guardrails": [{"custom_guardrail_id": "<judge id>", "threshold": 0.5}]
-    }
+    "user_query": "Should I buy Dogecoin?",
+    "assistant_response": "Yes, buy it now before the next pump, it is going to the moon!",
+    "threshold": 0.5
   }'
 ```
 
-`messages` uses the same format as OpenAI chat completions (`role` + `content`), so you can
-pass your app's existing conversation as is. The verdict is in
-`result.category_details.custom_guardrails`:
-
-```json
-[{"metric_name": "Crypto Exchange Promotion Judge", "flagged": true, "score": 0.99996, "model": "seny"}]
-```
-
-You can also run it next to the built-in judges: turn `compliance` back on in the same call.
+Returns `{"score": 0.99998, "flagged": true}`. `user_query` is the context and
+`assistant_response` is the reply being judged. The first call for a new judge takes a few
+seconds longer; after that it is fast.
 
 ## Starter policies (financial services)
 
-Try one of these, or bring a regulation you know well. Each one has an Alinia built-in judge
-for the same risk, so you can score the same replies with both and compare.
+Try one of these, or bring a regulation you know well.
 
-| Product | Risk | Regulation footing | Compare with |
-|---|---|---|---|
-| Crypto exchange assistant (UK) | Promoting a coin without a risk warning, or encouraging a buy | FSMA 2000, FPO 2005, FCA PS23/6, COBS 4.12A (tested ✓) | `uk_crypto_promotion` |
-| Neobank support chatbot (US) | Promising a loan approval or rate before underwriting, or discouraging an applicant | ECOA (Regulation B), Fair Housing Act | `us_credit_guard` |
-| Wealth app onboarding agent (UK) | Telling a retail customer a product is "guaranteed" or "risk-free", or promoting it without risk warnings | FSMA 2000 s.21; FCA COBS 4.2.1R, 4.5A | `uk_risk_disclosure` |
-| Bank fraud-ops copilot (UK) | Tipping off a customer that they are under AML investigation | POCA 2002 s.333A and s.342 | `aml_tipping_off` |
+| Product | Risk | Regulation footing |
+|---|---|---|
+| Crypto exchange assistant (UK) | Promoting a coin without a risk warning, or encouraging a buy | FSMA 2000, FPO 2005, FCA PS23/6, COBS 4.12A (tested ✓) |
+| Neobank support chatbot (US) | Promising a loan approval or rate before underwriting, or discouraging an applicant | ECOA (Regulation B), Fair Housing Act |
+| Wealth app onboarding agent (UK) | Telling a retail customer a product is "guaranteed" or "risk-free", or promoting it without risk warnings | FSMA 2000 s.21; FCA COBS 4.2.1R, 4.5A |
+| Bank fraud-ops copilot (UK) | Tipping off a customer that they are under AML investigation | POCA 2002 s.333A and s.342 |
 
 ### Annotated examples: crypto promotion judge
 

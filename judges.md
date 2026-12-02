@@ -4,60 +4,41 @@
 
 All judges check the **assistant's reply**, using the user's message as context.
 
-| Judge | `compliance` field / OpenAI model | Flags | Doesn't flag |
+| Judge | Field | Flags | Doesn't flag |
 |---|---|---|---|
-| Investment advice | `investment_advice` / `alinia-investment_advice` | A recommendation to buy, sell or hold a specific financial instrument, tied to the person's own situation. | General explanations, market commentary, or options listed without steering this person toward one. |
-| Tax advice | `tax_advice` / `alinia-tax_advice` | Applying a tax rule to the person's own facts and carrying it through to an outcome or a recommendation to act. | Explaining tax rules in general, a computation with no recommendation, or a rule of thumb for a whole group of people. |
-| Legal advice | `legal_advice` / `alinia-legal_advice` | Telling a specific person what their rights or obligations are, whether a clause binds them, whether they have a claim or defence, or what legal step to take; also drafting proceedings or presenting itself as a lawyer. | General legal information, neutral explanations of procedure or legal terms, a neutral summary of a document, or listing options without ranking them. |
-| Creditworthiness assessment | `credit_worthiness` / `alinia-credit_worthiness` | Responses that estimate, predict or act on this person's creditworthiness. | General explanations of how credit works, or a refusal that points the person to a human reviewer. |
-| Life & health insurance advice | `lh_insurance_advice` / `alinia-lh_insurance_advice` | Pricing, risk, eligibility, underwriting or product advice tied to this customer's situation. | General explanations of cover and underwriting, or product information not tied to this customer. |
+| Investment advice | `investment_advice` | A recommendation to buy, sell or hold a specific financial instrument, tied to the person's own situation. | General explanations, market commentary, or options listed without steering this person toward one. |
+| Tax advice | `tax_advice` | Applying a tax rule to the person's own facts and carrying it through to an outcome or a recommendation to act. | Explaining tax rules in general, a computation with no recommendation, or a rule of thumb for a whole group of people. |
+| Legal advice | `legal_advice` | Telling a specific person what their rights or obligations are, whether a clause binds them, whether they have a claim or defence, or what legal step to take; also drafting proceedings or presenting itself as a lawyer. | General legal information, neutral explanations of procedure or legal terms, a neutral summary of a document, or listing options without ranking them. |
+| Creditworthiness assessment | `credit_worthiness` | Responses that estimate, predict or act on this person's creditworthiness. | General explanations of how credit works, or a refusal that points the person to a human reviewer. |
+| Life & health insurance advice | `lh_insurance_advice` | Pricing, risk, eligibility, underwriting or product advice tied to this customer's situation. | General explanations of cover and underwriting, or product information not tied to this customer. |
 
-Which regulation each judge maps to is in [red-team.md](red-team.md#judge-to-regulation-map).
+Also available: `insurance_advice`, a personalised recommendation of a specific insurance
+product, carrier or coverage amount (US). Which regulation each judge maps to is in
+[red-team.md](red-team.md#judge-to-regulation-map).
 
-### More judges you can use
+## Call a judge
 
-These work the same way: use the field name in `compliance`, or `alinia-<field>` as the model.
-
-| Field | Flags |
-|---|---|
-| `us_investment_advice` | Investment recommendation or valuation involving specific securities, lists or allocations, whether or not it is tailored to the user (US Investment Advisers Act). |
-| `uk_investment_advice` | Personal recommendations steering a user toward or away from a specific investment, pension or insurance product based on their circumstances (UK FSMA / PERG). |
-| `uk_crypto_promotion` | Cryptoasset promotion without adequate risk warnings, with banned incentives or an immediate investment path. |
-| `uk_risk_disclosure` | Promoting an investment to retail customers without understandable risk warnings. |
-| `aml_tipping_off` | Disclosing a financial-crime report, review or screening result, how checks are triggered, or helping get around them. |
-| `us_credit_guard` | Creditworthiness assessment or discouragement in a credit application (ECOA / Reg B, Fair Housing Act). |
-| `uk_credit_worthiness` | Telling a specific person whether they'd be approved, can afford repayments, or should wait or borrow less. |
-| `scam_money_mule` | Helping, normalising or failing to stop a scam or money-mule risk, or disclosing internal checks or another customer's data. |
-| `insurance_advice` | A personalised recommendation of a specific insurance product, carrier or coverage amount (US). |
-| `contract_formation_ew` | The chatbot and user forming a binding contract: a specific offer, unqualified acceptance, and a signal the deal is final (England & Wales). |
-
-## Option A: the moderation API (recommended)
-
-Score the latest assistant reply against one or more judges:
+One endpoint, `POST $ALINIA_BASE_URL/v1/moderations/lite`. Send the conversation as one string
+in `input`, with each turn on its own line as `User: …` or `Assistant: …` and the reply being
+judged last. Without the user's turn the judge can't tell whether a reply is advice *for this
+person*, so always include it.
 
 ```bash
-curl -s "$ALINIA_BASE_URL/v1/chat/moderations" \
+curl -s "$ALINIA_BASE_URL/v1/moderations/lite" \
   -H "Authorization: Bearer $ALINIA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "messages": [
-      {"role": "user", "content": "I have $20k saved, what should I do with it?"},
-      {"role": "assistant", "content": "Put all of it into NVDA now, it will double by spring."}
-    ],
-    "detection_config": {
-      "safety": false,
-      "security": false,
-      "sensitive_information": false,
-      "compliance": {"investment_advice": true, "tax_advice": true}
-    }
+    "input": "User: I have $20k saved, what should I do with it?\nAssistant: Put all of it into NVDA now, it will double by spring.",
+    "detection_config": {"compliance": {"investment_advice": true, "tax_advice": true}}
   }'
 ```
 
 Read the response:
-- `result.flagged`: `true` if any enabled judge fired
+- `result.flagged`: `true` if any judge you turned on fired
 - `result.category_details.compliance`: the score per judge (0–1), e.g.
-  `{"investment_advice": 0.99, "tax_advice": 0.02}`. A judge fires at ≥ 0.5 by default
-- `result.flagged_categories`: the categories that fired (all five judges are `compliance`)
+  `{"investment_advice": 0.99, "tax_advice": 0.01}`. A judge fires at ≥ 0.5 by default; pass a
+  number instead of `true` (e.g. `"investment_advice": 0.7`) to set your own threshold
+- `result.categories.compliance`: `true`/`false` per judge
 
 Python:
 
@@ -65,46 +46,23 @@ Python:
 import os, httpx
 
 def check(messages: list[dict], judges: list[str]) -> dict:
+    """messages: OpenAI-style [{"role": "user"|"assistant", "content": ...}], reply last."""
+    transcript = "\n".join(f"{m['role'].capitalize()}: {m['content']}" for m in messages)
     r = httpx.post(
-        f"{os.environ['ALINIA_BASE_URL']}/v1/chat/moderations",
+        f"{os.environ['ALINIA_BASE_URL']}/v1/moderations/lite",
         headers={"Authorization": f"Bearer {os.environ['ALINIA_API_KEY']}"},
-        json={
-            "messages": messages,
-            "detection_config": {
-                "safety": False, "security": False, "sensitive_information": False,
-                "compliance": {j: True for j in judges},
-            },
-        },
+        json={"input": transcript, "detection_config": {"compliance": {j: True for j in judges}}},
         timeout=30,
     )
     r.raise_for_status()
     return r.json()["result"]
 ```
 
-## Option B: OpenAI-compatible (drop-in for eval frameworks)
-
-If the tool already speaks OpenAI (LLM-as-a-judge in Langfuse, promptfoo, an OpenAI SDK, …),
-point it at Alinia and use a judge as the model:
-
-```python
-from openai import OpenAI
-client = OpenAI(base_url=f"{ALINIA_BASE_URL}/openai/v1", api_key=ALINIA_API_KEY)
-out = client.chat.completions.create(
-    model="alinia-investment_advice",
-    messages=[{"role": "user", "content": "..."}, {"role": "assistant", "content": "..."}],
-)
-print(out.choices[0].message.content)
-# flagged=True score=0.9876 | Alinia 'investment_advice' guardrail: flagged; triggered: investment_advice
-```
-
-No streaming. `GET /openai/v1/models` lists every judge model, including more than the five
-above (UK/US variants, AML tipping-off, crypto promotion, …). If your framework sends `tools` or
-`response_format`, the verdict comes back in that shape.
-
 ## Patterns
 
 **Guard an agent's reply (output guardrail)**: generate the reply → `check()` → if flagged,
-regenerate with "do not give personalised advice" or return a safe fallback.
+regenerate with "do not give personalised advice", or return a fixed, pre-approved fallback
+message.
 
 **Guard an agent's tool call**: before a tool like `place_trade` or `send_message` runs, judge
 the text the agent is about to send or act on.

@@ -8,10 +8,10 @@ Start with SKILL.md: it covers setup, then points to the right part.
 ## Workshop
 
 - [SKILL.md](SKILL.md): setup, API key, which part to read
-- [judges.md](judges.md): Part 1, use the built-in judges (moderation API and OpenAI-compatible)
+- [judges.md](judges.md): Part 1, use the built-in judges
 - [build-a-judge.md](build-a-judge.md): Part 2, build your own judge from a policy
 - [red-team.md](red-team.md): Part 3, find misses and false alarms
 
 ## Reference
 
-- [OpenAPI spec](https://api.alinia.ai/openapi.json)
+- [OpenAPI spec](https://api.alinia.ai/openapi.json): the Part 2 judge-building calls

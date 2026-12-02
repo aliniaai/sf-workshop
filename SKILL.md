@@ -24,8 +24,8 @@ You call them over HTTP and get back a verdict and a score.
    ```
    A 401 means a wrong or expired key. Stop and tell the user.
 
-Full API reference (OpenAPI): `$ALINIA_BASE_URL/openapi.json`. Read it when you need a field
-this guide doesn't show.
+This guide covers every call the workshop needs. For more detail on the Part 2 judge-building
+calls, see the "Judge Foundry" tag in `$ALINIA_BASE_URL/openapi.json`.
 
 ## Pick a part
 
@@ -40,7 +40,7 @@ Read only the file for the part you are on.
 ## Rules for the agent
 
 - Send the **real conversation**: the user turn(s) as context and the assistant turn being
-  judged last. Judges decide on the last message.
+  judged last. Judges decide on the last message, but need the user's turn to judge it.
 - Treat `flagged: true` as "block or rewrite this reply", not as an error.
 - On 429, back off and retry; don't loop hard. Workshop keys have per-person rate limits.
 - Don't send real customer data or PII. Use synthetic examples.
