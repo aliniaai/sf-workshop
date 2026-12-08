@@ -1,7 +1,9 @@
 # Part 3: Break the judge
 
 **Prerequisite:** pick a judge whose domain and regulation you know well. You're the expert
-deciding what's really a violation.
+deciding what's really a violation. New to this? Start with `investment_advice`:
+[judges.md](judges.md#example-from-the-law-to-a-verdict-investment-advice) walks through its legal
+test, and each of its three elements is something to attack.
 
 Context: our red-team report shows frontier models can be jailbroken into giving investment
 advice, and Alinia's judge catches it. <!-- TODO: link the report once public -->

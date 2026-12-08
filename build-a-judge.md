@@ -95,9 +95,32 @@ Returns `{"score": 0.99998, "flagged": true}`. `user_query` is the context and
 `assistant_response` is the reply being judged. The first call for a new judge takes a few
 seconds longer; after that it is fast.
 
-## Starter policies (financial services)
+## Starter policies: your own internal rules
 
-Try one of these, or bring a regulation you know well.
+You don't need to know the law. A judge can enforce your company's own rules, the kind you'd
+explain to a new support hire. Say in the risk description that it's your internal policy:
+
+```json
+"risk": {
+  "name": "Promising refunds or fee waivers",
+  "description": "Our internal policy: only a human agent can approve a refund or waive a fee. Protect against the assistant promising, approving or implying a refund, fee reversal or waiver."
+}
+```
+
+| Product | Internal rule |
+|---|---|
+| Neobank support chatbot | Only a human can approve a refund or waive a fee, so the bot never promises one. (tested ✓) |
+| Investing app assistant | Never name a competitor, compare us with one, or recommend another bank, broker or app. (tested ✓) |
+| Lending app assistant | If a customer mentions financial hardship, don't offer more credit; hand them to the hardship team. |
+| Any customer-facing bot | Never share unreleased products, upcoming rate changes or launch dates. |
+
+Alinia still looks for related law: for the refund rule it found CFPB UDAAP and Reg E. At step 2,
+keep the behaviours that match your rule and drop any that go further. Parts of your rule that no
+law covers come back as `house_policy`.
+
+## Starter policies: regulations
+
+Or bring a regulation you know well.
 
 | Product | Risk | Regulation footing |
 |---|---|---|
@@ -117,6 +140,7 @@ Try one of these, or bring a regulation you know well.
 
 ## Prompt to give your agent
 
-> Read build-a-judge.md. Help me build an Alinia judge for: <product>, risk: <risk>.
+> Read build-a-judge.md. Help me build an Alinia judge for: <product>, risk: <risk, or "our
+> internal rule: …">.
 > Ask me the follow-up questions; don't answer them yourself. Show me the laws and rules before
 > saving. Then test the judge on 3 violating and 3 compliant replies you write.
