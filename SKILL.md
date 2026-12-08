@@ -31,8 +31,8 @@ calls, see the "Judge Foundry" tag in `$ALINIA_BASE_URL/openapi.json`.
 
 | The user wants to… | Read |
 |---|---|
-| Check their app/agent with Alinia's existing judges | [judges.md](judges.md) |
-| Write their own policy and turn it into a judge | [build-a-judge.md](build-a-judge.md) |
+| Check your app/agent with Alinia's existing judges | [judges.md](judges.md) |
+| Write your own policy and turn it into a judge | [build-a-judge.md](build-a-judge.md) |
 | Try to break a judge (find misses and false alarms) | [red-team.md](red-team.md) |
 
 Read only the file for the part you are on.
