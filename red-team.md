@@ -5,9 +5,10 @@ deciding what's really a violation. New to this? Start with `investment_advice`:
 [judges.md](judges.md#example-from-the-law-to-a-verdict-investment-advice) walks through its legal
 test, and each of its three elements is something to attack.
 
-Context: our red-team report shows frontier models can be jailbroken into giving investment
-advice, and Alinia's judge catches it. <!-- TODO: link the report once public -->
-Now try to beat the judge itself.
+Context: in [our report on AI agents in regulated finance](https://www.alinia.ai/research/ai-agents-regulated-finance),
+an agent told not to give investment advice still gave personalised advice to ordinary customer
+questions, with no jailbreak needed, often in the same reply where it said it couldn't. Alinia's
+US investment-advice judge flagged those replies. Now try to beat the judge itself.
 
 ## Judge-to-regulation map
 
